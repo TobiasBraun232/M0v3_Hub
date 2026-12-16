@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://movehub.local/schema/movehub-plan.schema.json",
+  "title": "MoveHub Trainingsplan",
+  "description": "Austauschformat für Trainingspläne (ChatGPT -> MoveHub und Export). Schema-Version 1.0. Unbekannte Zusatzfelder sind erlaubt; MoveHub ignoriert sie und meldet sie als Hinweis.",
+  "type": "object",
+  "required": [
+    "schemaVersion", "planId", "planName", "createdAt", "updatedAt",
+    "startDate", "profile", "goals", "phases", "schedule", "workouts",
+    "progressionRules", "adaptationRules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version dieses Formats: MAJOR.MINOR. Gleiches MAJOR = kompatibel.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "planId": { "$ref": "#/$defs/id" },
+    "revision": {
+      "description": "Planversion. Eine überarbeitete Fassung desselben Plans behält planId und erhöht revision.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "planName": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "startDate": {
+      "description": "Montag der ersten Planwoche oder ein beliebiger Tag; Woche 1 beginnt am Montag dieser Kalenderwoche.",
+      "$ref": "#/$defs/isoDate"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string", "enum": ["chatgpt", "manual", "other"] },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "profile": {
+      "description": "Momentaufnahme der Ausgangslage zum Zeitpunkt der Planerstellung. Alle Felder optional.",
+      "type": "object",
+      "properties": {
+        "ageYears": { "type": "integer", "minimum": 10, "maximum": 110 },
+        "heightCm": { "type": "number", "minimum": 100, "maximum": 250 },
+        "weightKg": { "type": "number", "minimum": 30, "maximum": 400 },
+        "trainingDaysPerWeek": { "$ref": "#/$defs/intRange" },
+        "sessionMinutes": { "$ref": "#/$defs/intRange" },
+        "equipment": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "category": {
+            "type": "string",
+            "enum": ["weight", "endurance", "strength", "fitness", "habit", "other"]
+          },
+          "description": { "type": "string", "maxLength": 1000 },
+          "target": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "durationWeeks"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 1000 },
+          "durationWeeks": { "type": "integer", "minimum": 1, "maximum": 52 },
+          "goalIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "gate": {
+            "description": "Optionaler Hinweis, der vor Beginn der Phase angezeigt und bestätigt wird. Keine medizinische Freigabe durch die App.",
+            "type": "object",
+            "required": ["type", "message"],
+            "properties": {
+              "type": { "type": "string", "enum": ["medical_clearance", "self_check"] },
+              "message": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        }
+      }
+    },
+    "schedule": {
+      "description": "Wochenmuster je Phase. Die Phasen laufen in der Reihenfolge von 'phases' nacheinander. Tage ohne Eintrag sind Ruhetage.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["phaseId", "days"],
+        "properties": {
+          "phaseId": { "$ref": "#/$defs/id" },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["weekday", "ref"],
+              "properties": {
+                "weekday": { "$ref": "#/$defs/weekday" },
+                "ref": {
+                  "description": "Verweis auf ein festes Workout oder auf eine Progressionsreihe (track). Bei 'track' bestimmt die Engine die aktuelle Stufe.",
+                  "type": "object",
+                  "required": ["kind", "id"],
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["workout", "track"] },
+                    "id": { "$ref": "#/$defs/id" }
+                  }
+                },
+                "optional": { "type": "boolean", "default": false },
+                "alternativeWeekdays": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/weekday" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workouts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "durationMin", "blocks"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "type": { "$ref": "#/$defs/workoutType" },
+          "durationMin": { "type": "integer", "minimum": 5, "maximum": 240 },
+          "intensity": {
+            "description": "Geplante Zielbelastung.",
+            "$ref": "#/$defs/effort"
+          },
+          "summary": { "type": "string", "maxLength": 500 },
+          "app": {
+            "description": "Welche App für die Einheit gebraucht wird. 'none' = selbstgeführt in MoveHub. Konkrete Workout-Namen werden nur angezeigt (zum Suchen/Kopieren), nie als Link behandelt.",
+            "type": "object",
+            "required": ["appId"],
+            "properties": {
+              "appId": {
+                "description": "Kennung der App im App-Hub, z. B. nrc, ntc, none.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "workoutName": { "type": ["string", "null"], "maxLength": 160 },
+              "note": { "type": "string", "maxLength": 300 }
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/block" }
+          },
+          "safetyNote": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "progressionRules": {
+      "type": "object",
+      "required": ["tracks", "rules"],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "properties": {
+            "maxStepsPerTrackPerWeek": { "type": "integer", "minimum": 0, "default": 1 },
+            "minRestDaysBetweenSessionsOfType": {
+              "description": "Mindestanzahl freier Tage zwischen zwei Einheiten desselben Typs, z. B. {\"run_walk\": 1}.",
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 6 }
+            }
+          }
+        },
+        "tracks": {
+          "description": "Progressionsreihen: geordnete Stufen. plannedWeek ist die Planwoche, in der die Stufe laut Plan erreicht sein soll.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "workoutType", "steps"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "workoutType": { "$ref": "#/$defs/workoutType" },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["workoutId", "plannedWeek"],
+                  "properties": {
+                    "workoutId": { "$ref": "#/$defs/id" },
+                    "plannedWeek": { "type": "integer", "minimum": 1 },
+                    "label": { "type": "string", "maxLength": 80 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "trackIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "workoutTypes": { "type": "array", "items": { "$ref": "#/$defs/workoutType" } },
+              "advance": {
+                "description": "Stufe halten bzw. aufholen: Nach minSessionsInRow Einheiten in Folge mit Status completed und einer Belastung aus allowedEfforts darf die Verzögerung um eine Stufe abgebaut werden (Vorschlag).",
+                "type": "object",
+                "required": ["minSessionsInRow", "allowedEfforts"],
+                "properties": {
+                  "minSessionsInRow": { "type": "integer", "minimum": 1 },
+                  "allowedEfforts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "$ref": "#/$defs/effort" }
+                  }
+                }
+              },
+              "repeat": {
+                "description": "Aktuelle Stufe wiederholen (Verzögerung +1), wenn Belastung oder Status zutreffen.",
+                "type": "object",
+                "properties": {
+                  "efforts": { "type": "array", "items": { "$ref": "#/$defs/effort" } },
+                  "statuses": { "type": "array", "items": { "$ref": "#/$defs/status" } }
+                }
+              },
+              "regress": {
+                "description": "Reduzieren: nach problemSessionsInRow problematischen Einheiten in Folge (repeat-Bedingung erfüllt) um stepsBack Stufen zurück.",
+                "type": "object",
+                "required": ["problemSessionsInRow", "stepsBack"],
+                "properties": {
+                  "problemSessionsInRow": { "type": "integer", "minimum": 2 },
+                  "stepsBack": { "type": "integer", "minimum": 1 }
+                }
+              },
+              "hold": {
+                "description": "Keine Steigerung (Vorschläge zum Aufholen unterbleiben) bei Beschwerden bzw. Krankheit.",
+                "type": "object",
+                "properties": {
+                  "onPain": { "type": "boolean", "default": true },
+                  "onIllness": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "adaptationRules": {
+      "description": "Ereignisbezogene Anpassungen. Jede wird als Vorschlag mit Begründung angezeigt, nicht still angewendet.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "trigger", "action", "message"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "description": { "type": "string", "maxLength": 500 },
+          "trigger": {
+            "type": "object",
+            "required": ["event"],
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "session_missed", "session_aborted", "illness_reported",
+                  "pain_reported", "tennis_played", "repeated_hard_sessions",
+                  "long_pause"
+                ]
+              },
+              "params": { "type": "object" }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reschedule", "skip", "replace_session", "hold_progression",
+                  "repeat_step", "reduce_step", "show_warning", "suggest_plan_review"
+                ]
+              },
+              "params": { "type": "object" }
+            }
+          },
+          "requiresConfirmation": { "type": "boolean", "default": true },
+          "message": {
+            "description": "Begründung in einfacher Sprache, so wie sie der Nutzer sieht.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "properties": {
+        "disclaimer": { "type": "string", "maxLength": 600 },
+        "medicalNote": { "type": "string", "maxLength": 600 },
+        "stopSigns": { "type": "array", "items": { "type": "string", "maxLength": 200 } }
+      }
+    },
+    "history": {
+      "description": "Optional. Wird beim Export für ChatGPT mitgegeben; beim Import von ChatGPT in der Regel weggelassen.",
+      "type": "object",
+      "properties": {
+        "sessionLogs": { "type": "array", "items": { "$ref": "#/$defs/sessionLog" } },
+        "weightEntries": { "type": "array", "items": { "$ref": "#/$defs/weightEntry" } },
+        "adaptationLog": { "type": "array", "items": { "$ref": "#/$defs/adaptationLogEntry" } }
+      }
+    },
+    "extensions": {
+      "description": "Freier Platz für spätere Erweiterungen. Wird gespeichert, aber nicht ausgewertet.",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "isoDate": {
+      "description": "Kalendertag ohne Uhrzeit und Zeitzone, lokal gemeint (JJJJ-MM-TT).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "weekday": {
+      "description": "ISO-Wochentag: 1 = Montag ... 7 = Sonntag.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+    },
+    "intRange": {
+      "type": "object",
+      "properties": {
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "workoutType": {
+      "type": "string",
+      "enum": ["walk", "run_walk", "run", "strength", "mobility", "tennis", "other"]
+    },
+    "effort": {
+      "description": "Belastungsskala: very_light = sehr leicht, light = leicht, medium = mittel, hard = anstrengend, very_hard = sehr anstrengend.",
+      "type": "string",
+      "enum": ["very_light", "light", "medium", "hard", "very_hard"]
+    },
+    "status": {
+      "description": "completed = erledigt, partial = teilweise, not_done = nicht erledigt, aborted = abgebrochen.",
+      "type": "string",
+      "enum": ["completed", "partial", "not_done", "aborted"]
+    },
+    "block": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["warmup", "walk", "jog", "run", "recovery", "cooldown", "exercise", "rest", "group"]
+        },
+        "label": { "type": "string", "maxLength": 160 },
+        "durationSec": { "type": "integer", "minimum": 5, "maximum": 14400 },
+        "effort": { "$ref": "#/$defs/effort" },
+        "name": { "description": "Übungsname bei kind=exercise.", "type": "string", "maxLength": 120 },
+        "sets": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "reps": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "holdSec": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "restSec": { "type": "integer", "minimum": 0, "maximum": 600 },
+        "howTo": { "description": "Kurzer Ausführungshinweis.", "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "repeat": { "description": "Wiederholungen bei kind=group.", "type": "integer", "minimum": 1, "maximum": 50 },
+        "steps": {
+          "description": "Inhalt einer Gruppe bei kind=group (z. B. 1 Min Joggen + 2 Min Gehen).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/block" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "group" } }, "required": ["kind"] },
+          "then": { "required": ["repeat", "steps"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "exercise" } }, "required": ["kind"] },
+          "then": {
+            "required": ["name"],
+            "anyOf": [{ "required": ["reps"] }, { "required": ["holdSec"] }, { "required": ["durationSec"] }]
+          }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "enum": ["warmup", "walk", "jog", "run", "recovery", "cooldown", "rest"] } },
+            "required": ["kind"]
+          },
+          "then": { "required": ["durationSec"] }
+        }
+      ]
+    },
+    "sessionLog": {
+      "type": "object",
+      "required": ["id", "date", "workoutId", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "date": { "$ref": "#/$defs/isoDate" },
+        "workoutId": { "$ref": "#/$defs/id" },
+        "trackId": { "$ref": "#/$defs/id" },
+        "status": { "$ref": "#/$defs/status" },
+        "effort": { "$ref": "#/$defs/effort" },
+        "plannedDurationMin": { "type": "integer", "minimum": 0 },
+        "actualDurationMin": { "type": "integer", "minimum": 0 },
+        "pain": {
+          "type": "object",
+          "required": ["present"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "location": { "type": "string", "maxLength": 120 },
+            "note": { "type": "string", "maxLength": 300 }
+          }
+        },
+        "illness": { "type": "boolean" },
+        "reason": {
+          "description": "Grund bei Ausfall oder Abbruch.",
+          "type": "string",
+          "enum": ["illness", "pain", "schedule", "motivation", "other"]
+        },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "loggedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "weightEntry": {
+      "type": "object",
+      "required": ["date", "weightKg"],
+      "properties": {
+        "date": { "$ref": "#/$defs/isoDate" },
+        "weightKg": { "type": "number", "minimum": 30, "maximum": 400 },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "adaptationLogEntry": {
+      "type": "object",
+      "required": ["id", "createdAt", "status", "reason", "effects"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["proposed", "accepted", "rejected"] },
+        "ruleId": { "type": "string", "maxLength": 64 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["delay_steps", "move_session", "skip_session", "replace_session", "info"]
+              },
+              "trackId": { "$ref": "#/$defs/id" },
+              "delta": { "description": "Änderung der Verzögerung in Stufen (+1 = eine Stufe später, -1 = aufholen).", "type": "integer" },
+              "fromDate": { "$ref": "#/$defs/isoDate" },
+              "toDate": { "$ref": "#/$defs/isoDate" },
+              "workoutId": { "$ref": "#/$defs/id" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

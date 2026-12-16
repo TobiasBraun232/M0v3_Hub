@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://movehub.local/schema/movehub-backup.schema.json",
+  "title": "MoveHub Datensicherung",
+  "description": "Vollständiger Export aller lokalen Daten (Gerätewechsel, Backup). Schema-Version 1.0. Die Pläne in data.plans werden zusätzlich gegen movehub-plan.schema.json geprüft.",
+  "type": "object",
+  "required": ["kind", "schemaVersion", "exportedAt", "appVersion", "data"],
+  "properties": {
+    "kind": { "const": "movehub-backup" },
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "appVersion": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["profile", "settings", "categories", "apps", "plans", "sessionLogs", "weightEntries", "dailyChecks", "adaptationLog"],
+      "properties": {
+        "profile": {
+          "description": "Editierbares persönliches Profil (siehe docs/ARCHITEKTUR.md, Abschnitt Datenmodell).",
+          "type": "object"
+        },
+        "settings": { "type": "object" },
+        "gates": { "description": "Optional. Bestätigte Phasenhinweise (meta-Einträge mit Schlüssel gate:...).", "type": "array" },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "order"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string", "minLength": 1 },
+              "order": { "type": "integer" }
+            }
+          }
+        },
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "categoryId", "name", "order"],
+            "properties": {
+              "id": { "type": "string" },
+              "categoryId": { "type": "string" },
+              "name": { "type": "string", "minLength": 1 },
+              "order": { "type": "integer" },
+              "launchUrl": { "type": ["string", "null"] },
+              "fallbackUrl": { "type": ["string", "null"] },
+              "icon": { "description": "Data-URL oder Name eines eingebauten Symbols; null = Platzhalter.", "type": ["string", "null"] },
+              "builtIn": { "type": "boolean" }
+            }
+          }
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["status", "plan"],
+            "properties": {
+              "status": { "type": "string", "enum": ["active", "inactive", "archived"] },
+              "plan": { "$ref": "movehub-plan.schema.json" }
+            }
+          }
+        },
+        "sessionLogs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "planId", "date", "workoutId", "status"],
+            "properties": {
+              "planId": { "type": "string" }
+            }
+          }
+        },
+        "weightEntries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "weightKg"]
+          }
+        },
+        "dailyChecks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date"],
+            "properties": {
+              "date": { "type": "string" },
+              "nutritionDocumented": { "type": "boolean" }
+            }
+          }
+        },
+        "adaptationLog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "planId", "createdAt", "status", "effects"],
+            "properties": {
+              "planId": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

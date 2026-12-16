@@ -1,0 +1,950 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "beispiel-einstieg",
+  "revision": 1,
+  "planName": "Beispiel: Einstieg mit Gehen, Kraft und kurzen Laufintervallen",
+  "description": "Erfundener Beispielplan zum Testen von MoveHub. Er ist keine persönliche Empfehlung.",
+  "createdAt": "2026-01-05T08:00:00Z",
+  "updatedAt": "2026-01-05T08:00:00Z",
+  "startDate": "2026-01-05",
+  "source": {
+    "author": "manual",
+    "note": "Beispieldaten, neutral und erfunden."
+  },
+  "profile": {
+    "ageYears": 35,
+    "heightCm": 180,
+    "weightKg": 90,
+    "trainingDaysPerWeek": {
+      "min": 3,
+      "max": 4
+    },
+    "sessionMinutes": {
+      "min": 30,
+      "max": 45
+    },
+    "equipment": [
+      "none"
+    ],
+    "notes": "Beispielprofil, keine echte Person."
+  },
+  "goals": [
+    {
+      "id": "g-endurance",
+      "title": "Grundlagenausdauer verbessern",
+      "category": "endurance"
+    },
+    {
+      "id": "g-strength",
+      "title": "Kraft und Stabilität aufbauen",
+      "category": "strength"
+    },
+    {
+      "id": "g-habit",
+      "title": "Feste Trainingsroutine etablieren",
+      "category": "habit"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "name": "Gewöhnung",
+      "description": "Gehen und leichte Kraftübungen, Routine aufbauen.",
+      "durationWeeks": 2,
+      "goalIds": [
+        "g-habit",
+        "g-strength"
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Erste Laufintervalle",
+      "description": "Kurze Joggingintervalle mit langen Gehpausen.",
+      "durationWeeks": 4,
+      "goalIds": [
+        "g-endurance"
+      ],
+      "gate": {
+        "type": "medical_clearance",
+        "message": "Bevor du mit Laufintervallen startest: Lass bei Vorerkrankungen oder Unsicherheit deine Belastbarkeit ärztlich abklären. MoveHub kann das nicht beurteilen."
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "phaseId": "p1",
+      "days": [
+        {
+          "weekday": 1,
+          "ref": {
+            "kind": "track",
+            "id": "t-strength"
+          },
+          "alternativeWeekdays": [
+            2
+          ]
+        },
+        {
+          "weekday": 3,
+          "ref": {
+            "kind": "track",
+            "id": "t-walk"
+          },
+          "alternativeWeekdays": [
+            2,
+            4
+          ]
+        },
+        {
+          "weekday": 6,
+          "ref": {
+            "kind": "track",
+            "id": "t-walk"
+          },
+          "alternativeWeekdays": [
+            5,
+            7
+          ]
+        },
+        {
+          "weekday": 7,
+          "ref": {
+            "kind": "workout",
+            "id": "w-mob-1"
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "phaseId": "p2",
+      "days": [
+        {
+          "weekday": 1,
+          "ref": {
+            "kind": "track",
+            "id": "t-strength"
+          },
+          "alternativeWeekdays": [
+            2
+          ]
+        },
+        {
+          "weekday": 3,
+          "ref": {
+            "kind": "track",
+            "id": "t-runwalk"
+          },
+          "alternativeWeekdays": [
+            4
+          ]
+        },
+        {
+          "weekday": 6,
+          "ref": {
+            "kind": "track",
+            "id": "t-walk"
+          },
+          "alternativeWeekdays": [
+            5,
+            7
+          ]
+        },
+        {
+          "weekday": 7,
+          "ref": {
+            "kind": "workout",
+            "id": "w-mob-1"
+          },
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "workouts": [
+    {
+      "id": "w-walk-30",
+      "name": "Zügiges Gehen 30",
+      "type": "walk",
+      "durationMin": 30,
+      "intensity": "medium",
+      "summary": "30 Minuten zügig gehen.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Selbstgeführt, Zeit mit der Handy-Stoppuhr messen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Locker gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "walk",
+          "label": "Zügig gehen (Atmung darf schneller sein, Sprechen in kurzen Sätzen bleibt möglich)",
+          "durationSec": 1200,
+          "effort": "medium"
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam auslaufen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ]
+    },
+    {
+      "id": "w-walk-35",
+      "name": "Zügiges Gehen 35",
+      "type": "walk",
+      "durationMin": 35,
+      "intensity": "medium",
+      "summary": "35 Minuten zügig gehen.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Selbstgeführt, Zeit mit der Handy-Stoppuhr messen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Locker gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "walk",
+          "label": "Zügig gehen (Atmung darf schneller sein, Sprechen in kurzen Sätzen bleibt möglich)",
+          "durationSec": 1500,
+          "effort": "medium"
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam auslaufen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ]
+    },
+    {
+      "id": "w-walk-40",
+      "name": "Zügiges Gehen 40",
+      "type": "walk",
+      "durationMin": 40,
+      "intensity": "medium",
+      "summary": "40 Minuten zügig gehen.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Selbstgeführt, Zeit mit der Handy-Stoppuhr messen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Locker gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "walk",
+          "label": "Zügig gehen (Atmung darf schneller sein, Sprechen in kurzen Sätzen bleibt möglich)",
+          "durationSec": 1800,
+          "effort": "medium"
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam auslaufen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ]
+    },
+    {
+      "id": "w-str-1",
+      "name": "Kraft Basis 1",
+      "type": "strength",
+      "durationMin": 25,
+      "intensity": "light",
+      "summary": "Fünf einfache Übungen, je zwei Durchgänge.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Alle Übungen ohne Geräte, Anleitung steht in MoveHub."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Marschieren auf der Stelle und Schultern kreisen",
+          "durationSec": 180,
+          "effort": "light"
+        },
+        {
+          "kind": "exercise",
+          "name": "Stuhlkniebeugen",
+          "sets": 2,
+          "restSec": 45,
+          "howTo": "Hinsetzen und ohne Schwung wieder aufstehen. Knie zeigen in Richtung der Füße.",
+          "reps": 8
+        },
+        {
+          "kind": "exercise",
+          "name": "Wandliegestütze",
+          "sets": 2,
+          "restSec": 45,
+          "howTo": "Hände auf Schulterhöhe an die Wand, Körper gerade halten, Brust zur Wand beugen.",
+          "reps": 8
+        },
+        {
+          "kind": "exercise",
+          "name": "Glute Bridge",
+          "sets": 2,
+          "restSec": 45,
+          "howTo": "Rückenlage, Füße aufgestellt, Becken heben bis Schultern, Hüfte und Knie eine Linie bilden.",
+          "reps": 10
+        },
+        {
+          "kind": "exercise",
+          "name": "Bird Dog",
+          "sets": 2,
+          "restSec": 45,
+          "howTo": "Vierfüßlerstand, gegenüberliegenden Arm und Bein strecken, Rücken ruhig halten.",
+          "reps": 6
+        },
+        {
+          "kind": "exercise",
+          "name": "Unterarmstütz auf den Knien",
+          "sets": 2,
+          "restSec": 45,
+          "howTo": "Ellbogen unter den Schultern, Körper von Knie bis Kopf gerade. Bei Schmerzen im Rücken oder in den Schultern abbrechen.",
+          "holdSec": 15
+        },
+        {
+          "kind": "cooldown",
+          "label": "Locker ausschütteln und dehnen",
+          "durationSec": 180,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Schmerz ist ein Stoppsignal: Übung abbrechen und im Feedback vermerken."
+    },
+    {
+      "id": "w-str-2",
+      "name": "Kraft Basis 2",
+      "type": "strength",
+      "durationMin": 30,
+      "intensity": "light",
+      "summary": "Dieselben Übungen, drei Durchgänge.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Alle Übungen ohne Geräte, Anleitung steht in MoveHub."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Marschieren auf der Stelle und Schultern kreisen",
+          "durationSec": 180,
+          "effort": "light"
+        },
+        {
+          "kind": "exercise",
+          "name": "Stuhlkniebeugen",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Hinsetzen und ohne Schwung wieder aufstehen. Knie zeigen in Richtung der Füße.",
+          "reps": 8
+        },
+        {
+          "kind": "exercise",
+          "name": "Wandliegestütze",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Hände auf Schulterhöhe an die Wand, Körper gerade halten, Brust zur Wand beugen.",
+          "reps": 8
+        },
+        {
+          "kind": "exercise",
+          "name": "Glute Bridge",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Rückenlage, Füße aufgestellt, Becken heben bis Schultern, Hüfte und Knie eine Linie bilden.",
+          "reps": 10
+        },
+        {
+          "kind": "exercise",
+          "name": "Bird Dog",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Vierfüßlerstand, gegenüberliegenden Arm und Bein strecken, Rücken ruhig halten.",
+          "reps": 6
+        },
+        {
+          "kind": "exercise",
+          "name": "Unterarmstütz auf den Knien",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Ellbogen unter den Schultern, Körper von Knie bis Kopf gerade. Bei Schmerzen im Rücken oder in den Schultern abbrechen.",
+          "holdSec": 20
+        },
+        {
+          "kind": "cooldown",
+          "label": "Locker ausschütteln und dehnen",
+          "durationSec": 180,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Schmerz ist ein Stoppsignal: Übung abbrechen und im Feedback vermerken."
+    },
+    {
+      "id": "w-str-3",
+      "name": "Kraft Basis 3",
+      "type": "strength",
+      "durationMin": 30,
+      "intensity": "light",
+      "summary": "Mehr Wiederholungen pro Durchgang.",
+      "app": {
+        "appId": "none",
+        "workoutName": null,
+        "note": "Alle Übungen ohne Geräte, Anleitung steht in MoveHub."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Marschieren auf der Stelle und Schultern kreisen",
+          "durationSec": 180,
+          "effort": "light"
+        },
+        {
+          "kind": "exercise",
+          "name": "Stuhlkniebeugen",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Hinsetzen und ohne Schwung wieder aufstehen. Knie zeigen in Richtung der Füße.",
+          "reps": 10
+        },
+        {
+          "kind": "exercise",
+          "name": "Wandliegestütze",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Hände auf Schulterhöhe an die Wand, Körper gerade halten, Brust zur Wand beugen.",
+          "reps": 10
+        },
+        {
+          "kind": "exercise",
+          "name": "Glute Bridge",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Rückenlage, Füße aufgestellt, Becken heben bis Schultern, Hüfte und Knie eine Linie bilden.",
+          "reps": 12
+        },
+        {
+          "kind": "exercise",
+          "name": "Bird Dog",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Vierfüßlerstand, gegenüberliegenden Arm und Bein strecken, Rücken ruhig halten.",
+          "reps": 6
+        },
+        {
+          "kind": "exercise",
+          "name": "Unterarmstütz auf den Knien",
+          "sets": 3,
+          "restSec": 45,
+          "howTo": "Ellbogen unter den Schultern, Körper von Knie bis Kopf gerade. Bei Schmerzen im Rücken oder in den Schultern abbrechen.",
+          "holdSec": 25
+        },
+        {
+          "kind": "cooldown",
+          "label": "Locker ausschütteln und dehnen",
+          "durationSec": 180,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Schmerz ist ein Stoppsignal: Übung abbrechen und im Feedback vermerken."
+    },
+    {
+      "id": "w-rw-1",
+      "name": "Gehen und Joggen 1",
+      "type": "run_walk",
+      "durationMin": 34,
+      "intensity": "medium",
+      "summary": "6 × (1 Min Joggen + 3 Min Gehen).",
+      "app": {
+        "appId": "nrc",
+        "workoutName": null,
+        "note": "Freien Lauf in NRC starten, Intervalle nach Plan selbst timen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Zügig gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "group",
+          "label": "6 Runden",
+          "repeat": 6,
+          "steps": [
+            {
+              "kind": "jog",
+              "label": "Locker joggen (Sprechen in kurzen Sätzen muss möglich sein)",
+              "durationSec": 60,
+              "effort": "medium"
+            },
+            {
+              "kind": "walk",
+              "label": "Gehen und erholen",
+              "durationSec": 180,
+              "effort": "light"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam gehen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Bei Atemnot, Schwindel oder Schmerzen sofort in Gehen wechseln und Einheit beenden."
+    },
+    {
+      "id": "w-rw-2",
+      "name": "Gehen und Joggen 2",
+      "type": "run_walk",
+      "durationMin": 30,
+      "intensity": "medium",
+      "summary": "7 × (1 Min Joggen + 2 Min Gehen).",
+      "app": {
+        "appId": "nrc",
+        "workoutName": null,
+        "note": "Freien Lauf in NRC starten, Intervalle nach Plan selbst timen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Zügig gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "group",
+          "label": "7 Runden",
+          "repeat": 7,
+          "steps": [
+            {
+              "kind": "jog",
+              "label": "Locker joggen (Sprechen in kurzen Sätzen muss möglich sein)",
+              "durationSec": 60,
+              "effort": "medium"
+            },
+            {
+              "kind": "walk",
+              "label": "Gehen und erholen",
+              "durationSec": 120,
+              "effort": "light"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam gehen",
+          "durationSec": 240,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Bei Atemnot, Schwindel oder Schmerzen sofort in Gehen wechseln und Einheit beenden."
+    },
+    {
+      "id": "w-rw-3",
+      "name": "Gehen und Joggen 3",
+      "type": "run_walk",
+      "durationMin": 34,
+      "intensity": "medium",
+      "summary": "6 × (2 Min Joggen + 2 Min Gehen).",
+      "app": {
+        "appId": "nrc",
+        "workoutName": null,
+        "note": "Freien Lauf in NRC starten, Intervalle nach Plan selbst timen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Zügig gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "group",
+          "label": "6 Runden",
+          "repeat": 6,
+          "steps": [
+            {
+              "kind": "jog",
+              "label": "Locker joggen (Sprechen in kurzen Sätzen muss möglich sein)",
+              "durationSec": 120,
+              "effort": "medium"
+            },
+            {
+              "kind": "walk",
+              "label": "Gehen und erholen",
+              "durationSec": 120,
+              "effort": "light"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam gehen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Bei Atemnot, Schwindel oder Schmerzen sofort in Gehen wechseln und Einheit beenden."
+    },
+    {
+      "id": "w-rw-4",
+      "name": "Gehen und Joggen 4",
+      "type": "run_walk",
+      "durationMin": 35,
+      "intensity": "medium",
+      "summary": "5 × (3 Min Joggen + 2 Min Gehen).",
+      "app": {
+        "appId": "nrc",
+        "workoutName": null,
+        "note": "Freien Lauf in NRC starten, Intervalle nach Plan selbst timen."
+      },
+      "blocks": [
+        {
+          "kind": "warmup",
+          "label": "Zügig gehen",
+          "durationSec": 300,
+          "effort": "light"
+        },
+        {
+          "kind": "group",
+          "label": "5 Runden",
+          "repeat": 5,
+          "steps": [
+            {
+              "kind": "jog",
+              "label": "Locker joggen (Sprechen in kurzen Sätzen muss möglich sein)",
+              "durationSec": 180,
+              "effort": "medium"
+            },
+            {
+              "kind": "walk",
+              "label": "Gehen und erholen",
+              "durationSec": 120,
+              "effort": "light"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "label": "Langsam gehen",
+          "durationSec": 300,
+          "effort": "very_light"
+        }
+      ],
+      "safetyNote": "Bei Atemnot, Schwindel oder Schmerzen sofort in Gehen wechseln und Einheit beenden."
+    },
+    {
+      "id": "w-mob-1",
+      "name": "Lockerer Spaziergang",
+      "type": "mobility",
+      "durationMin": 20,
+      "intensity": "very_light",
+      "summary": "Optional: 20 Minuten gemütlich gehen oder dehnen.",
+      "app": {
+        "appId": "none",
+        "workoutName": null
+      },
+      "blocks": [
+        {
+          "kind": "walk",
+          "label": "Gemütlich gehen",
+          "durationSec": 1200,
+          "effort": "very_light"
+        }
+      ]
+    }
+  ],
+  "progressionRules": {
+    "limits": {
+      "maxStepsPerTrackPerWeek": 1,
+      "minRestDaysBetweenSessionsOfType": {
+        "run_walk": 1,
+        "strength": 1
+      }
+    },
+    "tracks": [
+      {
+        "id": "t-walk",
+        "name": "Gehen",
+        "workoutType": "walk",
+        "steps": [
+          {
+            "workoutId": "w-walk-30",
+            "plannedWeek": 1
+          },
+          {
+            "workoutId": "w-walk-35",
+            "plannedWeek": 3
+          },
+          {
+            "workoutId": "w-walk-40",
+            "plannedWeek": 5
+          }
+        ]
+      },
+      {
+        "id": "t-strength",
+        "name": "Kraft",
+        "workoutType": "strength",
+        "steps": [
+          {
+            "workoutId": "w-str-1",
+            "plannedWeek": 1
+          },
+          {
+            "workoutId": "w-str-2",
+            "plannedWeek": 3
+          },
+          {
+            "workoutId": "w-str-3",
+            "plannedWeek": 5
+          }
+        ]
+      },
+      {
+        "id": "t-runwalk",
+        "name": "Gehen und Joggen",
+        "workoutType": "run_walk",
+        "steps": [
+          {
+            "workoutId": "w-rw-1",
+            "plannedWeek": 3
+          },
+          {
+            "workoutId": "w-rw-2",
+            "plannedWeek": 4
+          },
+          {
+            "workoutId": "w-rw-3",
+            "plannedWeek": 5
+          },
+          {
+            "workoutId": "w-rw-4",
+            "plannedWeek": 6
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "r-run",
+        "description": "Laufintervalle: Nur steigern, wenn die Einheiten gut verträglich waren.",
+        "trackIds": [
+          "t-runwalk"
+        ],
+        "advance": {
+          "minSessionsInRow": 2,
+          "allowedEfforts": [
+            "very_light",
+            "light",
+            "medium"
+          ]
+        },
+        "repeat": {
+          "efforts": [
+            "hard",
+            "very_hard"
+          ],
+          "statuses": [
+            "partial",
+            "aborted"
+          ]
+        },
+        "regress": {
+          "problemSessionsInRow": 2,
+          "stepsBack": 1
+        },
+        "hold": {
+          "onPain": true,
+          "onIllness": true
+        }
+      },
+      {
+        "id": "r-strength",
+        "description": "Kraft: Steigerung erst nach zwei gut verträglichen Einheiten in Folge.",
+        "trackIds": [
+          "t-strength"
+        ],
+        "advance": {
+          "minSessionsInRow": 2,
+          "allowedEfforts": [
+            "very_light",
+            "light",
+            "medium"
+          ]
+        },
+        "repeat": {
+          "efforts": [
+            "very_hard"
+          ],
+          "statuses": [
+            "partial",
+            "aborted"
+          ]
+        },
+        "regress": {
+          "problemSessionsInRow": 3,
+          "stepsBack": 1
+        },
+        "hold": {
+          "onPain": true,
+          "onIllness": true
+        }
+      },
+      {
+        "id": "r-walk",
+        "description": "Gehen: Dauer langsam steigern.",
+        "trackIds": [
+          "t-walk"
+        ],
+        "advance": {
+          "minSessionsInRow": 2,
+          "allowedEfforts": [
+            "very_light",
+            "light",
+            "medium"
+          ]
+        },
+        "repeat": {
+          "efforts": [
+            "very_hard"
+          ],
+          "statuses": [
+            "aborted"
+          ]
+        },
+        "hold": {
+          "onPain": true,
+          "onIllness": true
+        }
+      }
+    ]
+  },
+  "adaptationRules": [
+    {
+      "id": "a-missed",
+      "description": "Verpasste Einheit",
+      "trigger": {
+        "event": "session_missed"
+      },
+      "action": {
+        "type": "reschedule",
+        "params": {
+          "maxShiftDays": 2,
+          "noCatchUp": true
+        }
+      },
+      "requiresConfirmation": true,
+      "message": "Die Einheit ist ausgefallen. Ich schlage vor, sie auf einen der nächsten Tage zu legen. Verpasstes wird nicht doppelt nachgeholt."
+    },
+    {
+      "id": "a-illness",
+      "description": "Krankheit",
+      "trigger": {
+        "event": "illness_reported"
+      },
+      "action": {
+        "type": "hold_progression",
+        "params": {
+          "resumeAfterDays": 3
+        }
+      },
+      "requiresConfirmation": true,
+      "message": "Bei Krankheit steigern wir nicht. Starte danach auf der letzten Stufe und achte darauf, wie es sich anfühlt."
+    },
+    {
+      "id": "a-pain",
+      "description": "Beschwerden",
+      "trigger": {
+        "event": "pain_reported"
+      },
+      "action": {
+        "type": "show_warning",
+        "params": {
+          "holdProgression": true
+        }
+      },
+      "requiresConfirmation": false,
+      "message": "Du hast Beschwerden gemeldet. Mach nicht einfach weiter. Wenn sie bleiben oder stärker werden, lass sie ärztlich abklären. Es gibt vorerst keine Steigerung."
+    },
+    {
+      "id": "a-hard",
+      "description": "Mehrfach sehr anstrengend",
+      "trigger": {
+        "event": "repeated_hard_sessions",
+        "params": {
+          "count": 2
+        }
+      },
+      "action": {
+        "type": "repeat_step"
+      },
+      "requiresConfirmation": true,
+      "message": "Zwei Einheiten in Folge waren sehr anstrengend. Die aktuelle Stufe wird wiederholt, bevor es weitergeht."
+    },
+    {
+      "id": "a-tennis",
+      "description": "Tennis ersetzt eine Laufeinheit",
+      "trigger": {
+        "event": "tennis_played"
+      },
+      "action": {
+        "type": "replace_session",
+        "params": {
+          "replaceWorkoutTypes": [
+            "run_walk",
+            "run"
+          ],
+          "withinDays": 1
+        }
+      },
+      "requiresConfirmation": true,
+      "message": "Du hast Tennis gespielt. Die Laufeinheit in direkter Nähe kann dafür entfallen."
+    },
+    {
+      "id": "a-pause",
+      "description": "Längere Pause",
+      "trigger": {
+        "event": "long_pause",
+        "params": {
+          "days": 10
+        }
+      },
+      "action": {
+        "type": "suggest_plan_review"
+      },
+      "requiresConfirmation": true,
+      "message": "Das Training ruht seit über 10 Tagen. Ein Wiedereinstieg auf einer niedrigeren Stufe ist sinnvoll."
+    }
+  ],
+  "safety": {
+    "disclaimer": "MoveHub unterstützt Training und Gewohnheiten und ersetzt keine medizinische Beratung.",
+    "medicalNote": "Vor einer regelmäßigen Steigerung des Laufumfangs sollte die Belastbarkeit ärztlich abgeklärt werden.",
+    "stopSigns": [
+      "Brustschmerz oder Druck auf der Brust",
+      "Schwindel oder Ohnmachtsgefühl",
+      "ungewöhnliche Atemnot",
+      "plötzlicher stechender Schmerz"
+    ]
+  }
+}
