@@ -310,6 +310,11 @@
         }
       }
     },
+    "changeLog": {
+      "description": "Optional. Beschreibung, was sich in welcher Revision geändert hat (bei Überarbeitungen).",
+      "type": "array",
+      "items": { "type": "object", "required": ["summary"], "properties": { "revision": { "type": "integer" }, "date": { "type": "string" }, "summary": { "type": "string", "maxLength": 1000 } } }
+    },
     "safety": {
       "type": "object",
       "properties": {

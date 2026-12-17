@@ -1,5 +1,6 @@
 import * as db from './data/db.js';
 import { today, addDays, diffDays, monday, fmt } from './domain/dates.js';
+import { dailyWeights } from './domain/habits.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ST = { completed: 'Erledigt', partial: 'Teilweise', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
 const EF = { very_light: 'sehr leicht', light: 'leicht', medium: 'mittel', hard: 'anstrengend', very_hard: 'sehr anstrengend' };
@@ -17,7 +18,7 @@ function minutesChart(logs, d) {
   const mx = Math.max(...rows.map(r => r.min), 1);
   return svg('Trainingsminuten pro Woche', rows.map((r, i) => `<rect x="${14 + i * 38}" y="${120 - r.min / mx * 90}" width="28" height="${r.min / mx * 90}" rx="4" fill="currentColor"/><text x="${28 + i * 38}" y="${114 - r.min / mx * 90}" text-anchor="middle" class="ct">${r.min}</text><text x="${28 + i * 38}" y="140" text-anchor="middle" class="ct">${r.m.slice(8)}.${r.m.slice(5, 7)}.</text>`).join(''));
 }
-function milestones(logs) {
+export function milestones(logs) {
   const ok = logs.filter(l => l.status === 'completed' && l.refKey !== 'extra:tennis').sort((a, b) => a.date < b.date ? -1 : 1), out = [];
   for (const n of [1, 10, 25, 50, 100]) if (ok.length >= n) out.push(`${n === 1 ? 'Erste Einheit' : n + ' Einheiten'} geschafft (${fmt(ok[n - 1].date)})`);
   const wk = {}; ok.forEach(l => { const m = monday(l.date); wk[m] = (wk[m] || 0) + 1; });
@@ -26,18 +27,11 @@ function milestones(logs) {
   return out;
 }
 let ctx; export const initHistory = c => { ctx = c; };
-const weights = async () => (await db.all('weightEntries')).sort((a, b) => a.date < b.date ? -1 : 1);
-
-export async function dailyCard(d) {
-  const chk = await db.get('dailyChecks', d), ws = await weights(), w = ws.at(-1);
-  return `<div class="card"><h2>Heute festhalten</h2><form data-h-form="weight"><label for="wKg">Gewicht (kg)${w ? ` · zuletzt ${kg(w.weightKg)} am ${fmt(w.date)}` : ''}</label>
-  <div class="row"><input id="wKg" name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="400"><button class="btn p" style="margin:0">Speichern</button></div></form>
-  ${!w || diffDays(w.date, d) >= 7 ? '<p class="mut">Wiege dich z. B. einmal pro Woche zur gleichen Zeit und trage es hier ein.</p>' : ''}
-  <button class="btn" data-h="food">${chk?.nutritionDocumented ? '✓ Ernährung heute dokumentiert (zurücknehmen)' : 'Ernährung heute in FDDB dokumentiert'}</button></div>`;
-}
+const weights = async () => (await db.all('weights')).sort((a, b) => (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1);
+export const weightForm = () => `<form data-h-form="weight"><div class="row"><input name="kg" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="Gewicht in kg" aria-label="Gewicht in kg"><input name="comment" placeholder="Kommentar (optional)" aria-label="Kommentar"></div><button class="btn p">Gewicht speichern</button></form>`;
 
 export async function progressScreen() {
-  const ws = await weights(), plans = await db.all('plans'), d = today();
+  const raw = await weights(), ws = dailyWeights(raw), plans = await db.all('plans'), d = today();
   const logs = (await db.all('sessionLogs')).sort((a, b) => a.date + a.loggedAt < b.date + b.loggedAt ? 1 : -1);
   const adapt = (await db.all('adaptationLog')).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   const names = Object.fromEntries(plans.flatMap(r => r.plan.workouts.map(w => [w.id, w.name])));
@@ -49,15 +43,14 @@ export async function progressScreen() {
   <div class="card"><h2>Trainingsminuten pro Woche</h2>${logs.length ? minutesChart(logs, d) : '<p class="mut">Noch keine Daten.</p>'}</div>
   ${ws.length >= 2 ? `<div class="card"><h2>Gewichtsverlauf</h2>${weightChart(ws)}</div>` : ''}
   <div class="card"><h2>Meilensteine</h2>${milestones(logs).map(m => `<p>✓ ${esc(m)}</p>`).join('') || '<p class="mut">Der erste Meilenstein ist die erste erledigte Einheit.</p>'}</div>
-  <div class="card"><h2>Gewicht</h2>${ws.length ? wl + ws.slice(-8).reverse().map(w => `<div class="h"><span>${fmt(w.date)}</span><span><b>${kg(w.weightKg)} kg</b> <button class="mini" data-h="wdel" data-id="${w.date}" aria-label="Eintrag löschen">✕</button></span></div>`).join('') : '<p class="mut">Noch kein Gewicht eingetragen. Das geht auf „Heute“.</p>'}</div>
+  <div class="card"><h2>Gewicht</h2>${wl}<p class="mut">Im Diagramm zählt je Tag der letzte Eintrag. Alle Einträge bleiben gespeichert.</p>${weightForm()}${raw.length ? raw.slice(-8).reverse().map(w => `<div class="h"><span>${fmt(w.date)}${w.time ? ' ' + w.time : ''}${w.comment ? '<br><span class="mut">' + esc(w.comment) + '</span>' : ''}</span><span><b>${kg(w.weightKg)} kg</b> <button class="mini" data-h="wdel" data-id="${esc(w.id)}" aria-label="Eintrag löschen">✕</button></span></div>`).join('') : '<p class="mut">Noch kein Gewicht eingetragen.</p>'}</div>
   <div class="card"><h2>Trainingsverlauf</h2>${logs.length ? logs.slice(0, 20).map(l => `<p><b>${fmt(l.date)}</b> · ${esc(l.refKey === 'extra:tennis' ? 'Tennis' : names[l.workoutId] || l.workoutId)}<br><span class="mut">${ST[l.status]}${l.effort ? ' · ' + EF[l.effort] : ''}${l.actualDurationMin ? ' · ' + l.actualDurationMin + ' Min' : ''}${l.pain?.present ? ' · Beschwerden' : ''}${l.illness ? ' · krank' : ''}${l.comment ? '<br>' + esc(l.comment) : ''}</span></p>`).join('') : '<p class="mut">Noch keine Einheiten dokumentiert.</p>'}</div>
   <div class="card"><h2>Planänderungen</h2>${adapt.length ? adapt.slice(0, 15).map(a => `<p><b>${AS[a.status]}</b> · ${fmt(a.createdAt.slice(0, 10))}<br><span class="mut">${esc(a.reason)}</span></p>`).join('') : '<p class="mut">Bisher gab es keine Vorschläge. Der Plan läuft wie geplant.</p>'}</div>`;
 }
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-h]'); if (!el || !ctx) return;
   try {
-    if (el.dataset.h === 'food') { const c = await db.get('dailyChecks', today()); await db.put('dailyChecks', { date: today(), nutritionDocumented: !c?.nutritionDocumented }); }
-    else if (el.dataset.h === 'wdel') { if (!confirm('Diesen Gewichtseintrag löschen?')) return; await db.del('weightEntries', el.dataset.id); }
+    if (el.dataset.h === 'wdel') { if (!confirm('Diesen Gewichtseintrag löschen?')) return; await db.del('weights', el.dataset.id); }
     await ctx.render();
   } catch (err) { ctx.toast(`Fehlgeschlagen: ${err.message}`); }
 });
@@ -65,5 +58,6 @@ document.addEventListener('submit', async e => {
   if (e.target.dataset.hForm !== 'weight' || !ctx) return; e.preventDefault();
   const v = Number(String(new FormData(e.target).get('kg')).replace(',', '.'));
   if (!(v >= 30 && v <= 400)) return ctx.toast('Bitte ein Gewicht zwischen 30 und 400 kg eingeben.');
-  await db.put('weightEntries', { date: today(), weightKg: Math.round(v * 10) / 10 }); ctx.toast('Gewicht gespeichert'); await ctx.render();
+  const n = new Date(), p2 = x => String(x).padStart(2, '0');
+  await db.put('weights', { id: 'w-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: today(), time: `${p2(n.getHours())}:${p2(n.getMinutes())}`, weightKg: Math.round(v * 10) / 10, comment: String(new FormData(e.target).get('comment') || '').trim() }); ctx.toast('Gewicht gespeichert'); await ctx.render();
 });

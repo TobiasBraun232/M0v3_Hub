@@ -32,6 +32,7 @@ Dieses Format wird für den Import von ChatGPT und für den Export von Plänen v
 | `adaptationRules` | ja | Ereignisbezogene Anpassungen |
 | `safety` | nein | Haftungshinweis, medizinischer Hinweis, Stoppzeichen |
 | `history` | nein | Protokoll, Gewicht, Anpassungen (für den Export an ChatGPT) |
+| `changeLog` | nein | Bei Überarbeitungen: Liste `{revision, date, summary}`, was sich geändert hat und warum. MoveHub zeigt sie in der Importvorschau |
 | `extensions` | nein | Freier Platz |
 
 ## Phasen und Wochenmuster
@@ -101,3 +102,5 @@ Der Plan steigert sich nie von selbst über die geplante Stufe hinaus. Die Engin
 4. Beginne konservativ, steigere höchstens eine Stufe pro Woche und plane Ruhetage ein.
 5. Erfinde keine Namen von Nike-Workouts. Wenn du keinen sicheren Namen kennst, setze `workoutName` auf `null`.
 6. Bei Überarbeitungen: gleiche `planId`, höhere `revision`, vollständiger Plan.
+
+7. Bei Überarbeitungen `changeLog` um einen verständlichen Eintrag ergänzen. Das `profile` im Plan unverändert übernehmen. Gewohnheiten (Ernährungsdokumentation, Wiegetage) gehören nicht in den Plan.

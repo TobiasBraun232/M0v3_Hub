@@ -2,7 +2,7 @@ const ID = /^[a-z0-9][a-z0-9_-]{1,63}$/, DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|
 const TYPES = ['walk', 'run_walk', 'run', 'strength', 'mobility', 'tennis', 'other'];
 const TIMED = ['warmup', 'walk', 'jog', 'run', 'recovery', 'cooldown', 'rest'];
 const REQ = ['schemaVersion', 'planId', 'planName', 'createdAt', 'updatedAt', 'startDate', 'profile', 'goals', 'phases', 'schedule', 'workouts', 'progressionRules', 'adaptationRules'];
-const TOP = [...REQ, 'revision', 'description', 'source', 'safety', 'history', 'extensions'];
+const TOP = [...REQ, 'revision', 'description', 'source', 'safety', 'history', 'extensions', 'changeLog'];
 const secs = b => b.kind === 'group' ? (b.repeat || 0) * (b.steps || []).reduce((s, x) => s + secs(x), 0) : b.durationSec || 0;
 const timedOnly = b => b.kind === 'group' ? b.steps.every(timedOnly) : TIMED.includes(b.kind);
 
@@ -17,6 +17,7 @@ export function validatePlan(p) {
   if (!ID.test(p.planId)) bad('planId', 'ungültig (nur a–z, 0–9, - und _)');
   if (typeof p.planName !== 'string' || !p.planName.trim()) bad('planName', 'darf nicht leer sein');
   if (!DATE.test(p.startDate)) bad('startDate', 'erwartet JJJJ-MM-TT');
+  if (p.changeLog != null && !(Array.isArray(p.changeLog) && p.changeLog.every(c => c && typeof c.summary === 'string'))) bad('changeLog', 'muss eine Liste mit Einträgen {revision, date, summary} sein');
   if (p.revision != null && !(Number.isInteger(p.revision) && p.revision >= 1)) bad('revision', 'muss eine ganze Zahl ab 1 sein');
   for (const k of ['goals', 'phases', 'schedule', 'workouts']) if (!Array.isArray(p[k]) || !p[k].length) bad(k, 'muss eine nicht leere Liste sein');
   if (!Array.isArray(p.progressionRules?.tracks)) bad('progressionRules.tracks', 'Liste fehlt');

@@ -4,7 +4,7 @@ import { today, addDays, monday, fmt } from './domain/dates.js';
 import { sessionsOn, weekNo, phaseAt, totalWeeks, delays, logId, phaseDates } from './domain/calendar.js';
 import { validatePlan } from './domain/validate.js';
 import { evaluate } from './domain/progression.js';
-import { dailyCard } from './history.js';
+import { habitsToday } from './personal.js';
 import { gptOpen, gptScreen } from './chatgpt.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ST = { completed: 'Erledigt', partial: 'Teilweise erledigt', not_done: 'Nicht erledigt', aborted: 'Abgebrochen' };
@@ -49,13 +49,18 @@ export async function plansScreen() {
   ${rows.length ? '' : '<div class="card"><p class="mut">Noch kein Plan. Importiere einen Plan als JSON-Datei oder per Einfügen.</p></div>'}${rows.map(card).join('')}${extra}`;
 }
 
+const diffHtml = (a, b) => {
+  const an = new Map(a.workouts.map(w => [w.id, w.name])), bn = new Map(b.workouts.map(w => [w.id, w.name]));
+  const add = [...bn].filter(([k]) => !an.has(k)).map(x => x[1]), del = [...an].filter(([k]) => !bn.has(k)).map(x => x[1]);
+  return `<h2>Änderungen gegenüber Revision ${a.revision || 1}</h2><p class="mut">Wochen: ${totalWeeks(a)} → ${totalWeeks(b)} · Phasen: ${a.phases.length} → ${b.phases.length}${add.length ? `<br>Neue Einheiten: ${add.map(esc).join(', ')}` : ''}${del.length ? `<br>Entfallende Einheiten: ${del.map(esc).join(', ')}` : ''}</p><p class="mut">Unverändert bleiben: Profil, Alltagsroutine, Gewohnheiten, Wiegetage und dein Trainingsprotokoll.</p>`;
+};
 async function importView() {
   const i = st.imp, ex = i.plan && (await db.all('plans')).find(r => r.planId === i.plan.planId);
   let body = '';
   if (i.errors) body = i.errors.length ? `<div class="card"><h2>Der Plan kann nicht importiert werden</h2><ul>${i.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul><p class="mut">Gib die Meldungen an ChatGPT zurück und bitte um eine korrigierte Fassung.</p></div>`
     : (() => { const p = i.plan, rev = p.revision || 1, newer = ex && rev > (ex.plan.revision || 1);
       return `<div class="card"><h2>${esc(p.planName)}</h2><p class="mut">${esc(p.description || '')}<br>Revision ${rev} · Start ${fmt(p.startDate)} · ${totalWeeks(p)} Wochen · ${p.phases.length} Phasen · ${p.workouts.length} Einheiten</p>
-      ${i.warnings.length ? `<p class="mut">Hinweise:</p><ul>${i.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}<h2>Vorschau (erste 7 Tage)</h2>${preview(p, monday(p.startDate), 7, [], {})}</div>
+      ${i.warnings.length ? `<p class="mut">Hinweise:</p><ul>${i.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${ex ? diffHtml(ex.plan, p) : ''}${p.changeLog?.length ? `<h2>Beschreibung der Änderung</h2>${p.changeLog.slice(-2).map(c => `<p>${esc(c.summary)}</p>`).join('')}` : ''}<h2>Vorschau (erste 7 Tage)</h2>${preview(p, monday(p.startDate), 7, [], {})}</div>
       ${ex ? `<div class="card"><p>Ein Plan mit dieser ID ist schon gespeichert (Revision ${ex.plan.revision || 1}).</p>${newer ? `<button class="btn p" data-t="imp-go" data-m="replace">Ersetzen (Revision ${ex.plan.revision || 1} → ${rev})</button>` : '<p class="mut">Zum Ersetzen muss die Revision höher sein.</p>'}<button class="btn" data-t="imp-go" data-m="add">Als neuen Plan hinzufügen</button></div>`
         : '<button class="btn p" data-t="imp-go" data-m="new">Plan speichern</button>'}`; })();
   return `<h1>Plan importieren</h1><div class="card"><label for="plFile">JSON-Datei wählen</label><input id="plFile" type="file" accept="application/json,.json">
@@ -78,12 +83,13 @@ async function saveLog(plan, s, v) {
 }
 
 export async function todayScreen() {
+  const hab = await habitsToday(today());
   const s = await db.get('settings', 'main'), last = (await meta('lastBackupAt')) || (await meta('createdAt')), days = Math.floor((Date.now() - new Date(last)) / 864e5);
   const reminder = days >= (s?.backupIntervalDays ?? 14) ? `<div class="card"><h2>Zeit für eine Datensicherung</h2><p class="mut">Die letzte Sicherung ist ${days} Tage her.</p><a class="btn p" href="#/einstellungen">Zur Sicherung</a></div>` : '';
   const rec = (await db.all('plans')).find(r => r.status === 'active');
-  if (!rec) return `<h1>Heute</h1><div class="card"><h2>Noch kein aktiver Plan</h2><p class="mut">Importiere einen Trainingsplan, dann steht hier deine Aufgabe für heute.</p><a class="btn p" href="#/plaene">Zu den Plänen</a></div>${reminder}`;
+  if (!rec) return `<p><a href="#/heute" class="state">← Zur Übersicht</a></p><h1>Heute im Detail</h1>${hab}<h2 class="sec">Training</h2><div class="card"><h2>Noch kein aktiver Plan</h2><p class="mut">Importiere einen Trainingsplan, dann steht hier deine Aufgabe für heute.</p><a class="btn p" href="#/plaene">Zu den Plänen</a></div>${reminder}`;
   const plan = rec.plan, d = today(), wk = weekNo(plan, d), { logs, dl } = await load(plan.planId), apps = await db.all('apps'), ph = wk >= 1 && phaseAt(plan, wk);
-  let head = `<h1>Heute</h1><p class="mut">${fmt(d)} · ${esc(plan.planName)}</p>`;
+  let head = `<p><a href="#/heute" class="state">← Zur Übersicht</a></p><h1>Heute im Detail</h1><p class="mut">${fmt(d)}</p>${hab}<h2 class="sec">Training</h2><p class="mut">${esc(plan.planName)}</p>`;
   if (wk < 1) head += `<div class="card"><h2>Dein Plan startet am ${fmt(plan.startDate)}</h2></div>`;
   else if (!ph) return `${head}<div class="card"><h2>Plan abgeschlossen</h2><p class="mut">Du hast alle Wochen dieses Plans hinter dir. Importiere einen neuen oder überarbeiteten Plan.</p><a class="btn p" href="#/plaene">Zu den Plänen</a></div>${reminder}`;
   else if (ph.phase.gate && !(await meta(`gate:${plan.planId}:${ph.phase.id}`))) return `${head}<div class="card"><h2>Vor Phase „${esc(ph.phase.name)}“</h2><p>${esc(ph.phase.gate.message)}</p><p class="mut">MoveHub prüft das nicht. Bestätige erst, wenn es für dich passt.</p><button class="btn p" data-t="gate" data-id="${esc(ph.phase.id)}">Gelesen, weiter</button></div>${reminder}`;
@@ -113,7 +119,7 @@ export async function todayScreen() {
   for (let i = 0; i < 7; i++) sessionsOn(plan, addDays(mo, i), dl).filter(x => !x.optional).forEach(x => { plannedN++; if (status(plan, x, logs)?.status === 'completed') doneN++; });
   const recent = logs.filter(l => l.date >= addDays(d, -7) && (l.pain?.present || l.illness)), sf = plan.safety || {};
   return `${head}${recent.length ? `<div class="card"><h2>Beschwerden oder Krankheit gemeldet</h2><p>Steigere nicht und hör auf deinen Körper. ${esc(sf.medicalNote || 'Bei anhaltenden Beschwerden ärztlich abklären lassen.')}</p></div>` : ''}
-  ${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}${await dailyCard(d)}
+  ${props}${missed}${ss.length ? ss.map(card).join('') : wk >= 1 ? '<div class="card"><h2>Heute ist Ruhetag</h2><p class="mut">Erholung gehört zum Training.</p></div>' : ''}${next}${tennis}
   <div class="card"><h2>Diese Woche</h2><p>${doneN} von ${plannedN} Einheiten erledigt</p><p class="mut">Ziele: ${plan.goals.map(g => esc(g.title)).join(' · ')}</p></div>
   ${sf.stopSigns?.length ? `<details class="card"><summary><b>Bei diesen Warnzeichen abbrechen</b></summary><ul>${sf.stopSigns.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${esc(sf.disclaimer || '')}</p></details>` : ''}${reminder}`;
 }
@@ -129,6 +135,7 @@ document.addEventListener('click', async e => {
     else if (a === 'imp-check') await check(document.getElementById('plText').value.trim());
     else if (a === 'imp-go') {
       const p = JSON.parse(JSON.stringify(st.imp.plan)), m = el.dataset.m, old = plans.find(r => r.planId === p.planId);
+      if (m === 'replace' && !confirm(`Plan „${old.plan.planName}“ (Revision ${old.plan.revision || 1}) durch Revision ${p.revision || 1} ersetzen?\n\nDein Profil, deine Alltagsroutine, Gewohnheiten, Wiegetage und dein Trainingsprotokoll bleiben unverändert.`)) return;
       if (m === 'add') { p.planId = `${p.planId.slice(0, 50)}-${Date.now().toString(36)}`; p.revision = 1; }
       await db.put('plans', { planId: p.planId, status: m === 'replace' ? old.status : 'inactive', updatedAt: p.updatedAt, plan: p });
       st.imp = null; ctx.toast(m === 'replace' ? 'Plan ersetzt' : 'Plan gespeichert. Lege ihn bei Bedarf als aktiv fest.');
@@ -163,3 +170,15 @@ document.addEventListener('change', async e => {
   if (e.target.id !== 'plFile' || !e.target.files[0] || !ctx) return;
   await check(await e.target.files[0].text()); await ctx.render();
 });
+
+// Gemeinsamer Plankontext für die Startseite (ohne Oberfläche). Erzeugt bei Bedarf auch neue Vorschläge.
+export async function planContext(d) {
+  const rec = (await db.all('plans')).find(r => r.status === 'active'); if (!rec) return null;
+  const plan = rec.plan, { logs, dl } = await load(plan.planId), wk = weekNo(plan, d), ph = wk >= 1 && phaseAt(plan, wk);
+  for (const p of evaluate(plan, logs, await db.all('adaptationLog'), d, new Date().toISOString())) await db.put('adaptationLog', p);
+  const pending = (await db.all('adaptationLog')).filter(a => a.planId === plan.planId && a.status === 'proposed').length;
+  const ss = ph ? sessionsOn(plan, d, dl) : [];
+  const gate = ph && ph.phase.gate && !(await meta(`gate:${plan.planId}:${ph.phase.id}`)) ? ph.phase.gate.message : null;
+  let next = null; for (let i = 1; i <= 28 && !next && wk >= 1 && ph; i++) { const n = sessionsOn(plan, addDays(d, i), dl); if (n.length) next = { date: addDays(d, i), name: n[0].workout.name }; }
+  return { plan, logs, wk, pending, gate, next, state: wk < 1 ? 'upcoming' : ph ? 'active' : 'ended', recent: logs.some(l => l.date >= addDays(d, -7) && (l.pain?.present || l.illness)), sessions: ss.map(s => ({ name: s.workout.name, min: s.workout.durationMin, optional: s.optional, log: status(plan, s, logs) })) };
+}

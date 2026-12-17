@@ -4,11 +4,13 @@ import { seedApps, appsScreen, initApps } from './apps.js';
 import { todayScreen, plansScreen, initTraining } from './training.js';
 import { progressScreen, initHistory } from './history.js';
 import { initChatgpt } from './chatgpt.js';
-export const VERSION = '1.0.0';
+import { seedHabits, personalSections, initPersonal } from './personal.js';
+import { homeScreen } from './home.js';
+export const VERSION = '1.2.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAV = [
-  ['heute', 'Heute', 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+  ['heute', 'Übersicht', 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
   ['plaene', 'Pläne', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M8 2v4M16 2v4'],
   ['apps', 'Apps', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
   ['fortschritt', 'Fortschritt', 'M4 20V10M10 20V4M16 20v-8M22 20H2'],
@@ -26,6 +28,7 @@ async function seed() {
   if (!(await db.get('profile', 'main'))) await db.put('profile', { id: 'main' });
   if (!(await db.get('settings', 'main'))) await db.put('settings', { id: 'main', backupIntervalDays: 14 });
   await seedApps();
+  await seedHabits();
   if (navigator.storage?.persist && !(await navigator.storage.persisted())) navigator.storage.persist().catch(() => {});
 }
 
@@ -38,8 +41,14 @@ async function einstellungen() {
   <div class="row">${f('ageYears', 'Alter', p.ageYears ?? '', 'type=number inputmode=numeric min=10 max=110')}${f('heightCm', 'Größe (cm)', p.heightCm ?? '', 'type=number inputmode=decimal min=100 max=250')}</div>
   <div class="row">${f('weightKg', 'Gewicht (kg)', p.weightKg ?? '', 'type=number inputmode=decimal step=0.1 min=30 max=400')}${f('sessionsPerWeek', 'Einheiten pro Woche', p.sessionsPerWeek ?? '', 'placeholder="z. B. 3–4"')}</div>
   <label for="goals">Ziele</label><textarea id="goals" name="goals">${esc(p.goals)}</textarea>
-  <label for="notes">Notizen (Ausgangslage, Vorlieben, Einschränkungen)</label><textarea id="notes" name="notes">${esc(p.notes)}</textarea>
+  <label for="background">Sportliche Ausgangssituation</label><textarea id="background" name="background">${esc(p.background)}</textarea>
+  <label for="healthNotes">Gesundheitlich relevante Trainingshinweise</label><textarea id="healthNotes" name="healthNotes">${esc(p.healthNotes)}</textarea>
+  <label for="preferred">Bevorzugte Trainingsarten</label><input id="preferred" name="preferred" value="${esc(p.preferred)}">
+  <label for="facilities">Vorhandene Trainingsmöglichkeiten</label><input id="facilities" name="facilities" value="${esc(p.facilities)}">
+  <label for="usedApps">Verwendete Fitness- und Gesundheits-Apps</label><input id="usedApps" name="usedApps" value="${esc(p.usedApps)}">
+  <label for="notes">Weitere Notizen</label><textarea id="notes" name="notes">${esc(p.notes)}</textarea>
   <button class="btn p">Profil speichern</button></form>
+  ${await personalSections()}
   <form class="card" data-form="settings"><h2>Datensicherung</h2>
   <p class="mut">Letzte Sicherung: ${last ? new Date(last).toLocaleString('de-DE') : 'noch nie'}</p>
   ${f('backupIntervalDays', 'Erinnerung nach (Tagen)', s.backupIntervalDays ?? 14, 'type=number inputmode=numeric min=1 max=365')}
@@ -53,10 +62,10 @@ async function einstellungen() {
   <div class="card"><h2>Lokale Daten zurücksetzen</h2><p class="mut">Löscht alles auf diesem Gerät. Vorher sichern.</p><button class="btn d" data-act="reset" type="button">Alles löschen</button></div>`;
 }
 
-const SCREENS = { heute: todayScreen, plaene: plansScreen, einstellungen, apps: appsScreen, fortschritt: progressScreen };
+const SCREENS = { heute: homeScreen, tag: todayScreen, plaene: plansScreen, einstellungen, apps: appsScreen, fortschritt: progressScreen };
 async function render() {
-  const key = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'heute', known = NAV.some(n => n[0] === key) ? key : 'heute';
-  $('#nav').innerHTML = NAV.map(([k, l, d]) => `<a href="#/${k}" ${k === known ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
+  const key = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'heute', known = NAV.some(n => n[0] === key) || key === 'tag' ? key : 'heute', cur = known === 'tag' ? 'heute' : known;
+  $('#nav').innerHTML = NAV.map(([k, l, d]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
   try {
     $('#view').innerHTML = SCREENS[known] ? await SCREENS[known]()
       : `<h1>${SOON[known][0]}</h1><div class="card"><h2>Kommt in ${SOON[known][1]}</h2><p class="mut">Dieser Bereich ist noch nicht gebaut.</p></div>`;
@@ -72,7 +81,7 @@ document.addEventListener('submit', async e => {
   const form = e.target.closest('form'); if (!form?.dataset.form) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   if (form.dataset.form === 'profile') {
-    await db.put('profile', { id: 'main', ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
+    await db.put('profile', { ...(await db.get('profile', 'main')), id: 'main', background: v.background.trim(), healthNotes: v.healthNotes.trim(), preferred: v.preferred.trim(), facilities: v.facilities.trim(), usedApps: v.usedApps.trim(), ageYears: num(v.ageYears), heightCm: num(v.heightCm), weightKg: num(v.weightKg), sessionsPerWeek: v.sessionsPerWeek.trim(), goals: v.goals.trim(), notes: v.notes.trim() });
     toast('Profil gespeichert');
   } else {
     const s = await db.get('settings', 'main') || { id: 'main' }, n = num(v.backupIntervalDays);
@@ -114,11 +123,15 @@ initApps({ render, toast });
 initTraining({ render, toast });
 initHistory({ render, toast });
 initChatgpt({ render, toast });
+initPersonal({ render, toast });
 (async () => {
-  try { await seed(); } catch (e) { $('#view').innerHTML = `<h1>Speicher nicht verfügbar</h1><div class="card"><p>MoveHub kann hier keine Daten speichern (${esc(e.message)}). Im privaten Modus ist das oft blockiert.</p></div>`; return; }
+  try {
+    if (await db.needsMigration() && confirm('MoveHub 1.1 erweitert die Datenstruktur. Deine Daten bleiben erhalten. Soll vorher eine Sicherungsdatei mit den bisherigen Daten gespeichert werden? (Empfohlen)')) download({ kind: 'movehub-rohdaten-vor-update', exportedAt: new Date().toISOString(), data: await db.legacyExport() }, `movehub-rohdaten-vor-update-${today()}.json`);
+    await seed();
+  } catch (e) { $('#view').innerHTML = `<h1>Speicher nicht verfügbar</h1><div class="card"><p>MoveHub kann hier keine Daten speichern (${esc(e.message)}). Im privaten Modus ist das oft blockiert.</p></div>`; return; }
   await render();
   if ('serviceWorker' in navigator) {
-    let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    let reloaded = false; const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } }); // nur bei Updates neu laden, nicht beim ersten Besuch
     navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(() => {});
   }
 })();

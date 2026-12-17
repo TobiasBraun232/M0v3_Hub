@@ -2,33 +2,74 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://movehub.local/schema/movehub-backup.schema.json",
   "title": "MoveHub Datensicherung",
-  "description": "Vollständiger Export aller lokalen Daten (Gerätewechsel, Backup). Schema-Version 1.0. Die Pläne in data.plans werden zusätzlich gegen movehub-plan.schema.json geprüft.",
+  "description": "Vollständiger Export aller lokalen Daten. Schema-Version 1.1 (1.0 wird weiterhin gelesen). Die Pläne in data.plans werden zusätzlich gegen movehub-plan.schema.json geprüft.",
   "type": "object",
-  "required": ["kind", "schemaVersion", "exportedAt", "appVersion", "data"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "exportedAt",
+    "appVersion",
+    "data"
+  ],
   "properties": {
-    "kind": { "const": "movehub-backup" },
-    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
-    "exportedAt": { "type": "string", "format": "date-time" },
-    "appVersion": { "type": "string" },
+    "kind": {
+      "const": "movehub-backup"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "appVersion": {
+      "type": "string"
+    },
     "data": {
       "type": "object",
-      "required": ["profile", "settings", "categories", "apps", "plans", "sessionLogs", "weightEntries", "dailyChecks", "adaptationLog"],
+      "required": [
+        "profile",
+        "settings",
+        "categories",
+        "apps",
+        "plans",
+        "sessionLogs",
+        "weightEntries",
+        "adaptationLog"
+      ],
       "properties": {
         "profile": {
           "description": "Editierbares persönliches Profil (siehe docs/ARCHITEKTUR.md, Abschnitt Datenmodell).",
           "type": "object"
         },
-        "settings": { "type": "object" },
-        "gates": { "description": "Optional. Bestätigte Phasenhinweise (meta-Einträge mit Schlüssel gate:...).", "type": "array" },
+        "settings": {
+          "type": "object"
+        },
+        "gates": {
+          "description": "Optional. Bestätigte Phasenhinweise (meta-Einträge mit Schlüssel gate:...).",
+          "type": "array"
+        },
         "categories": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "order"],
+            "required": [
+              "id",
+              "name",
+              "order"
+            ],
             "properties": {
-              "id": { "type": "string" },
-              "name": { "type": "string", "minLength": 1 },
-              "order": { "type": "integer" }
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order": {
+                "type": "integer"
+              }
             }
           }
         },
@@ -36,16 +77,48 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "categoryId", "name", "order"],
+            "required": [
+              "id",
+              "categoryId",
+              "name",
+              "order"
+            ],
             "properties": {
-              "id": { "type": "string" },
-              "categoryId": { "type": "string" },
-              "name": { "type": "string", "minLength": 1 },
-              "order": { "type": "integer" },
-              "launchUrl": { "type": ["string", "null"] },
-              "fallbackUrl": { "type": ["string", "null"] },
-              "icon": { "description": "Data-URL oder Name eines eingebauten Symbols; null = Platzhalter.", "type": ["string", "null"] },
-              "builtIn": { "type": "boolean" }
+              "id": {
+                "type": "string"
+              },
+              "categoryId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order": {
+                "type": "integer"
+              },
+              "launchUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "fallbackUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "description": "Data-URL oder Name eines eingebauten Symbols; null = Platzhalter.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "builtIn": {
+                "type": "boolean"
+              }
             }
           }
         },
@@ -53,10 +126,22 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["status", "plan"],
+            "required": [
+              "status",
+              "plan"
+            ],
             "properties": {
-              "status": { "type": "string", "enum": ["active", "inactive", "archived"] },
-              "plan": { "$ref": "movehub-plan.schema.json" }
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "inactive",
+                  "archived"
+                ]
+              },
+              "plan": {
+                "$ref": "movehub-plan.schema.json"
+              }
             }
           }
         },
@@ -64,38 +149,175 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "planId", "date", "workoutId", "status"],
+            "required": [
+              "id",
+              "planId",
+              "date",
+              "workoutId",
+              "status"
+            ],
             "properties": {
-              "planId": { "type": "string" }
+              "planId": {
+                "type": "string"
+              }
             }
           }
         },
         "weightEntries": {
+          "description": "Gewichtseinträge. 1.1: id, date, time, weightKg, comment (mehrere je Tag möglich). 1.0: nur date und weightKg (wird beim Import umgewandelt).",
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["date", "weightKg"]
+            "required": [
+              "date",
+              "weightKg"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "weightKg": {
+                "type": "number"
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
           }
         },
         "dailyChecks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["date"],
-            "properties": {
-              "date": { "type": "string" },
-              "nutritionDocumented": { "type": "boolean" }
-            }
-          }
+          "description": "Nur Format 1.0: nutritionDocumented je Datum; wird beim Import in Abhakungen der Gewohnheit „Ernährung“ umgewandelt.",
+          "type": "array"
         },
         "adaptationLog": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "planId", "createdAt", "status", "effects"],
+            "required": [
+              "id",
+              "planId",
+              "createdAt",
+              "status",
+              "effects"
+            ],
             "properties": {
-              "planId": { "type": "string" }
+              "planId": {
+                "type": "string"
+              }
             }
+          }
+        },
+        "routine": {
+          "description": "Alltagsroutine und Verfügbarkeit (optional). days: {1..7: {status, work, commitments, windows:[{from,to}]}}, preferredTimes, flexible.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "habits": {
+          "description": "Gewohnheiten (optional; fehlt sie, werden die Standardgewohnheiten angelegt).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "schedule",
+              "active"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "check",
+                  "weight"
+                ]
+              },
+              "schedule": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "daily",
+                      "weekdays",
+                      "interval",
+                      "optional"
+                    ]
+                  },
+                  "weekdays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  },
+                  "everyDays": {
+                    "type": "integer"
+                  },
+                  "startDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "reminder": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "linkedAppId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "builtIn": {
+                "type": "boolean"
+              },
+              "order": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "habitCompletions": {
+          "description": "Abhakungen (optional). id = habitId|JJJJ-MM-TT.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "habitId",
+              "date"
+            ]
           }
         }
       }

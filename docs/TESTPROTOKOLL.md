@@ -1,10 +1,10 @@
-# MoveHub 1.0.0 – Testprotokoll
+# MoveHub 1.2.0 – Testprotokoll
 
-Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) und mit Node. Datum der Tests: 16.12.2026.
+Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) und mit Node. Datum der Tests: 17.12.2026.
 
 ## 1. Automatische Tests der Logik (`node tests/run.mjs`)
 
-37 Prüfungen, alle bestanden.
+68 Prüfungen, alle bestanden (davon 12 neu für die Startseite: Statuskarte nach Priorität, Ruhetag, Entwicklung nur mit echten Daten).
 - Planwochen, Wochentage, Jahreswechsel, Planstart und Planende
 - Stufenauswahl und Verzögerung, nur bestätigte Anpassungen zählen
 - Planprüfung: gültiger Beispielplan, fehlerhafter Plan, unbekannte Version, Kreuzprüfung der IDs
@@ -13,7 +13,7 @@ Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) 
 
 ## 2. Ende-zu-Ende-Test im Browser (`python3 tests/e2e.py`)
 
-22 Prüfungen, alle bestanden.
+56 Prüfungen, alle bestanden (22 aus 1.0, 20 aus 1.1, 14 neu für 1.2). Dreimal hintereinander ohne Ausreißer.
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -44,6 +44,47 @@ Getestet in Chromium (headless, Viewport 390 × 844, ähnlich einem Smartphone) 
 - Phasenbestätigungen gingen bei der Wiederherstellung verloren (jetzt Teil der Sicherung).
 - Buttons in Reihen waren auf dem schmalen Bildschirm abgeschnitten, ein Link war unterstrichen (behoben).
 
+### Neu in Version 1.1
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ernährung erscheint ohne Trainingsplan, Gewicht nicht als Aufgabe | bestanden |
+| Ernährung als dokumentiert markieren, bleibt nach Neustart, zurücknehmen | bestanden |
+| Wiegetag per Tipp wählbar, Aufgabe erscheint nur an diesem Tag | bestanden |
+| Nach Gewichtseingabe gilt die Aufgabe als erledigt | bestanden |
+| Mehrere Einträge am selben Tag bleiben erhalten (mit Kommentar) | bestanden |
+| Ohne Wiegetage keine Aufgabe, manuelle Eingabe bleibt möglich | bestanden |
+| Deaktivierte Gewohnheit erscheint nicht mehr | bestanden |
+| Alltagsroutine speichern und nach Neustart wiederfinden | bestanden |
+| Planänderung zeigt Unterschiede und Beschreibung, Ersetzen mit Bestätigung | bestanden |
+| Plan-Import verändert Profil, Routine und Gewohnheiten nicht | bestanden |
+| ChatGPT-Bericht enthält Standard-Regeln, Profil, Routine, Gewohnheiten | bestanden |
+| Migration: Rohdaten-Sicherung vor dem Update | bestanden |
+| Migration: altes Gewicht, Protokoll, Plan, Profil erhalten, Gewohnheiten angelegt | bestanden |
+| Migration: alte Ernährungsabhakung wird übernommen, Wiederholung ohne Fehler | bestanden |
+| Sicherung im Format 1.0 lässt sich wiederherstellen | bestanden |
+
+Logik-Tests neu: Fälligkeit von täglichen, wochentäglichen, Intervall- und freiwilligen Gewohnheiten, Gewicht am Wiegetag, letzter Eintrag je Tag, fünf Ebenen des Prompts in fester Reihenfolge, nur vorhandene Angaben, Abwahl von Abschnitten, Fortschrittsbewertung als Text, `changeLog`.
+
+### Neu in Version 1.2 (Startseite)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Marke, Claim, Motto vorhanden, keine Begrüßung | bestanden |
+| Vier gleich große Kacheln (Höhe 112 bis 124 px) mit richtigen Zielen | bestanden |
+| Statuskarte in Brand Navy `#1A2B3C` mit weißer Schrift | bestanden |
+| Keine dauerhaft sichtbaren Eingabefelder auf der Startseite | bestanden |
+| Dein Tag: Ernährung, heutige Einheit, Tennis; kein Wiegetag ohne Auswahl | bestanden |
+| Gewicht freiwillig über Dialog, Entwicklung zeigt echte Daten | bestanden |
+| Schriften Montserrat und DM Sans geladen | bestanden |
+| Keine externen Netzwerkzugriffe, auch keine Schriften | bestanden |
+| Dunkelmodus: Hintergrund `#0E151D`, Karten `#17212C`, Text `#F0F4F8` | bestanden |
+| Desktop: linke Navigation, große Ränder, Kacheln in einer Reihe | bestanden |
+| Ruhetag positiv dargestellt (Status und Dein Tag) | bestanden |
+| Wiegetag als Aufgabe auf der Startseite, danach erledigt | bestanden |
+
+Zusätzlich behoben: Beim allerersten Besuch lud die App sich einmal unnötig neu (Service Worker). Das geschieht jetzt nur noch bei Updates.
+
 ## 3. Statische Prüfungen
 
 Syntax aller Skripte, alle Importe auflösbar, Service-Worker-Dateiliste vollständig, Versionsnummer in App und Service Worker gleich, Manifest und Icons vorhanden, Schema- und Beispieldateien gültiges JSON: alle bestanden.
@@ -64,7 +105,9 @@ Diese Punkte ließen sich ohne echtes Android-Gerät und ohne HTTPS-Adresse nich
 | 8 | Dateiauswahl für Plan-Import und Sicherung auf Android | |
 | 9 | Download der Sicherungsdatei auf Android (Ordner „Downloads“) | |
 | 10 | Eingabe von Dezimalzahlen (Komma) beim Gewicht mit der Handytastatur | |
-| 11 | Dunkelmodus des Handys: Lesbarkeit | |
+| 11 | Dunkelmodus des Handys: Lesbarkeit, Farben der vier Säulen im Dunkeln (abgeleitete Werte, siehe docs/DESIGN-STARTSEITE.md) | |
+| 13 | Schriften Montserrat und DM Sans sehen auf dem Handy richtig aus | |
+| 14 | Startseite: Kacheln, Statuskarte und Dein Tag wirken auf dem echten Display ruhig und gut lesbar | |
 | 12 | Eigenes Icon hochladen (Foto aus Galerie) | |
 
 ## 5. Bekannte Einschränkungen

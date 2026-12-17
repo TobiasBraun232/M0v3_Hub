@@ -2,7 +2,11 @@
 
 ## Die fünf Bereiche (untere Leiste)
 
-**Heute:** Deine Aufgabe für heute.
+**Übersicht (Startseite):** Oben vier Kacheln (Trainingspläne, Apps, Fortschritt, Einstellungen), darunter die Statuskarte mit dem Wichtigsten für jetzt, dann „Dein Tag“ mit kompakten Aufgaben (Haken zum Erledigen, Gewicht und Tennis über kleine Dialoge) und „Deine Entwicklung“. Für Ablauf einer Einheit, Rückmeldung und Vorschläge tippst du auf „Ansehen“ oder „Heute im Detail“.
+
+**Heute im Detail:** Zwei getrennte Bereiche.
+- *Gewohnheiten:* Aufgaben, die unabhängig vom Plan gelten, z. B. „Ernährung dokumentieren“ (mit Link zu FDDB, du bestätigst selbst). Am Wiegetag erscheint „Heute ist dein Wiegetag – Gewicht eintragen.“ Gewicht kannst du jederzeit über „Gewicht manuell eintragen“ erfassen, auch an anderen Tagen. Mehrere Einträge pro Tag sind möglich.
+- *Training:* Deine Aufgabe für heute aus dem aktiven Plan (ohne Plan entfällt dieser Bereich).
 - Einheit mit Ablauf, benötigter App und Button zum Öffnen. Steht ein Workout-Name da (z. B. für Nike), suchst du ihn dort selbst und kannst ihn mit einem Tipp kopieren.
 - Rückmeldung: Ein Tipp auf „Erledigt, leicht/mittel/anstrengend“ genügt. Unter „Ausführliche Rückmeldung“ gibst du Status, Belastung, Minuten, Beschwerden, Krankheit und Anmerkung an. Mit „Rückmeldung ändern“ korrigierst du.
 - Vorschläge zur Planänderung erscheinen mit Begründung. Du entscheidest: Annehmen oder Ablehnen. Ohne dein Ja ändert sich nichts.
@@ -20,12 +24,15 @@
 
 **Fortschritt:** Minuten pro Woche, Gewichtsverlauf, Meilensteine, Trainingsverlauf und alle Planänderungen. Es werden nur eingetragene Werte gezeigt.
 
-**Einstellungen:** Profil, Datensicherung, Sicherungserinnerung, Speicherschutz, Zurücksetzen.
+**Einstellungen:** Profil, Alltagsroutine (optional, eingeklappt), Gewohnheiten, Datensicherung, Sicherungserinnerung, Speicherschutz, Zurücksetzen.
+- *Wiegetage:* Bei „Gewicht erfassen“ tippst du die Wochentage an (Mo bis So). Beliebig viele, jederzeit änderbar, „Alle Tage abwählen“ möglich.
+- *Gewohnheiten:* mit dem Schalter „Aktiv/Aus“ ein- oder ausschalten, unter „Bearbeiten“ Rhythmus, Erinnerungszeit und App anpassen. Eigene Gewohnheiten und Vorlagen lassen sich hinzufügen. Die Erinnerungszeit wird nur angezeigt, es gibt keine Handy-Benachrichtigung.
+- *Alltagsroutine:* Pro Wochentag optional Arbeitszeiten, Termine und Trainingsfenster. Ohne Angaben funktioniert alles weiter. Die Angaben gehen in den ChatGPT-Bericht.
 
 ## Mit ChatGPT einen Plan erstellen oder anpassen
 
 1. Pläne → „Mit ChatGPT erstellen oder anpassen“.
-2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Die Vorschau zeigt genau, was kopiert wird.
+2. Aufgabe wählen, optional eine Anmerkung schreiben, Angaben ab- oder anwählen. Der Bericht enthält automatisch die Standard-Regeln, dein Profil, deine Alltagsroutine, deine Gewohnheiten und deinen Fortschritt. Du musst nichts erneut eingeben. Die Vorschau zeigt genau, was kopiert wird.
 3. „Kopieren und ChatGPT öffnen“, im Chat einfügen und senden.
 4. ChatGPTs Antwort (nur das JSON) kopieren. In MoveHub: Pläne → „Plan importieren“ → einfügen → „Prüfen“.
 5. Meldet MoveHub Fehler, gib sie ChatGPT zurück mit der Bitte um eine korrigierte Fassung.
